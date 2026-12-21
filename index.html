@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCPVP Tiers | Competitive Tierlist</title>
+  <style>
+    :root {
+      --bg-1: #0b0d13;
+      --bg-2: #121726;
+      --panel: rgba(22, 26, 36, 0.85);
+      --panel-light: rgba(33, 39, 54, 0.9);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef1f8;
+      --muted: #98a2b8;
+      --accent-1: #6366f1;
+      --accent-2: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    
+    body {
+      background: radial-gradient(circle at 15% 15%, #1b2238 0%, transparent 45%),
+                  radial-gradient(circle at 85% 80%, #241635 0%, transparent 45%),
+                  linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      background-attachment: fixed;
+      color: var(--text);
+      padding: 24px 20px;
+      max-width: 1240px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88); }
+      70% { transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .mc-icon {
+      width: 22px; height: 22px;
+      image-rendering: pixelated;
+      vertical-align: middle;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
+    }
+    .mc-icon-lg { width: 32px; height: 32px; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 15px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+      animation: fadeSlideUp 0.4s ease-out;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 12px; font-size: 1.55rem; font-weight: 900;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #ffffff, #c7d2fe, #e9d5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub {
+      font-size: 0.78rem; font-weight: 600; color: var(--muted); -webkit-text-fill-color: var(--muted);
+      display: block; letter-spacing: 0.2px;
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    body:not(.is-admin) .admin-only { display: none !important; }
+    body:not(.is-admin) .player-card { cursor: default; }
+    #authBtn.logged-in { border-color: #4ade80; color: #4ade80; }
+
+    button, select, input {
+      background: var(--panel-light); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; font-size: 0.9rem; cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      backdrop-filter: blur(8px);
+    }
+    button:hover {
+      border-color: rgba(255,255,255,0.25);
+      transform: translateY(-2px);
+      background: rgba(45, 53, 74, 0.95);
+    }
+    button:active { transform: translateY(0); }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border: none; font-weight: 700; color: #fff;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+    }
+    button.primary:hover {
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+      filter: brightness(1.08);
+    }
+    button.danger {
+      background: linear-gradient(135deg, #7f1d1d, #991b1b);
+      border-color: rgba(248, 113, 113, 0.3); color: #fecaca;
+    }
+
+    .tabs-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 14px;
+      animation: fadeSlideUp 0.45s ease-out;
+    }
+    .kit-tabs, .region-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      display: flex; align-items: center; gap: 7px; padding: 8px 15px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; font-weight: 600;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(168, 85, 247, 0.28));
+      border-color: #818cf8; color: #fff;
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.25);
+    }
+
+    .tip-bar {
+      background: var(--panel); border: 1px solid var(--border); padding: 10px 16px;
+      border-radius: 8px; font-size: 0.85rem; color: var(--muted); margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      backdrop-filter: blur(10px);
+    }
+    .sync-badge { font-weight: 700; color: #4ade80; font-size: 0.82rem; }
+
+    /* Tier Rows */
+    .tier-board { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+    .tier-row {
+      display: flex; min-height: 88px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      animation: fadeSlideUp 0.35s ease-out backwards;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .tier-row:hover { border-color: rgba(255, 255, 255, 0.18); }
+
+    .tier-label {
+      width: 105px; flex-shrink: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px;
+      font-weight: 900; font-size: 1.45rem; color: #0f1115;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+      position: relative;
+    }
+    .tier-pts-tag {
+      font-size: 0.68rem; font-weight: 800; opacity: 0.8; letter-spacing: 0.4px;
+    }
+
+    .tier-players {
+      flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px;
+      transition: background 0.2s ease;
+    }
+    .tier-players.drag-over {
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.16), rgba(168, 85, 247, 0.12));
+    }
+
+    /* Player Cards */
+    .player-card {
+      display: flex; align-items: center; gap: 9px;
+      background: linear-gradient(145deg, rgba(36, 42, 58, 0.95), rgba(24, 28, 40, 0.95));
+      border: 1px solid var(--border); padding: 7px 11px; border-radius: 9px;
+      cursor: grab; user-select: none; position: relative;
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .player-card:hover {
+      transform: translateY(-3px) scale(1.02);
+      border-color: #818cf8;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), 0 0 12px rgba(99, 102, 241, 0.25);
+    }
+    .player-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+    .player-card.drop-target-left {
+      border-left: 3px solid #38bdf8;
+      padding-left: 9px;
+    }
+
+    .rank-pos {
+      font-size: 0.72rem; font-weight: 900; color: #818cf8;
+      background: rgba(99, 102, 241, 0.15); padding: 2px 5px; border-radius: 4px;
+    }
+    .player-card img.head {
+      width: 34px; height: 34px; border-radius: 5px; image-rendering: pixelated;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .player-info { display: flex; flex-direction: column; }
+    .player-name { font-weight: 700; font-size: 0.92rem; }
+    .player-region { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+
+    .card-actions {
+      display: flex; align-items: center; gap: 2px; margin-left: 4px;
+    }
+    .order-btn, .remove-btn {
+      color: var(--muted); font-weight: 800; padding: 2px 5px;
+      border-radius: 4px; font-size: 0.8rem; transition: all 0.15s ease;
+    }
+    .order-btn:hover { background: rgba(99, 102, 241, 0.25); color: #fff; }
+    .remove-btn:hover { background: rgba(239, 68, 68, 0.25); color: #f87171; }
+
+    /* Leaderboard */
+    .leaderboard {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+      backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      animation: fadeSlideUp 0.5s ease-out;
+    }
+    .leaderboard-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; flex-wrap: wrap; gap: 8px;
+    }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-bottom: 1px solid var(--border); border-radius: 8px;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .lb-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+      transform: translateX(4px);
+    }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lb-rank { width: 32px; font-weight: 900; color: var(--muted); }
+    .lb-rank.top-1 { color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.4); }
+    .lb-rank.top-2 { color: #e2e8f0; }
+    .lb-rank.top-3 { color: #fb923c; }
+
+    .lb-kits { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lb-badge {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 0.76rem; font-weight: 700;
+      background: var(--panel-light); padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeSlideUp 0.2s ease-out; }
+    .modal {
+      background: linear-gradient(160deg, #181d29, #11141d);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 14px;
+      width: 100%; max-width: 560px; padding: 22px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.83rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .form-group input[type="text"], .form-group input[type="password"], .form-group input[type="number"], .form-group select { width: 100%; }
+    .row-flex { display: flex; gap: 8px; align-items: center; }
+    .preview-box {
+      display: flex; align-items: center; gap: 12px; background: var(--panel-light);
+      padding: 10px; border-radius: 8px; margin-bottom: 12px; border: 1px solid var(--border);
+    }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; background: var(--panel-light); border-radius: 7px; margin-bottom: 6px;
+      border: 1px solid var(--border);
+    }
+    input[type="color"] {
+      width: 38px; height: 34px; padding: 2px; border-radius: 6px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img id="siteLogoImg" class="mc-icon mc-icon-lg" src="" alt="Logo">
+    <div>
+      <span id="siteTitleText">MCPVP S–E TIERS</span>
+      <span class="brand-sub" id="siteSubtitleText">Competitive Rankings & Kit Standings</span>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="primary admin-only" onclick="openModal('addModal')">+ Fetch & Add Player</button>
+    <button class="admin-only" onclick="openModal('manageModal')">Customize & Cloud Sync</button>
+    <button id="authBtn" onclick="toggleAdmin()">Admin Login</button>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <div class="kit-tabs" id="kitTabs"></div>
+  <div class="region-tabs" id="regionTabs"></div>
+</div>
+
+<div class="tip-bar">
+  <span>Tip: Drag players across tiers <b>or side-by-side within the same tier</b> (or use <b>◀ ▶</b>) to rank who is higher!</span>
+  <span class="sync-badge" id="syncStatus">Saved Locally</span>
+</div>
+
+<div class="tier-board" id="tierBoard"></div>
+
+<div class="leaderboard">
+  <div class="leaderboard-header">
+    <div>
+      <div style="font-size:0.8rem; color:var(--muted);">Auto-Calculated Standings</div>
+      <h2>Overall Points Leaderboard</h2>
+    </div>
+    <div id="pointsLegend" style="font-size:0.82rem; color:var(--muted);"></div>
+  </div>
+  <div id="leaderboardList"></div>
+</div>
+
+<!-- ADD PLAYER MODAL -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Fetch Minecraft Player & Skin</h3>
+      <button onclick="closeModal('addModal')">×</button>
+    </div>
+    <div class="form-group">
+      <label>Minecraft Username (IGN)</label>
+      <div class="row-flex">
+        <input type="text" id="ignInput" placeholder="e.g. Marlowww" />
+        <button onclick="previewSkin()">Fetch Skin</button>
+      </div>
+    </div>
+    <div class="preview-box">
+      <img id="previewHead" src="https://mc-heads.net/avatar/MHF_Steve/64" width="48" height="48" style="border-radius:6px;">
+      <div>
+        <div id="previewName" style="font-weight:700;">MHF_Steve</div>
+        <div style="font-size:0.8rem; color:var(--muted);">Ready to add</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Gamemode / Kit</label>
+      <select id="addKitSelect"></select>
+    </div>
+    <div class="row-flex">
+      <div class="form-group" style="flex:1;">
+        <label>Tier Rank</label>
+        <select id="addTierSelect"></select>
+      </div>
+      <div class="form-group" style="flex:1;">
+        <label>Region</label>
+        <select id="addRegionSelect"></select>
+      </div>
+    </div>
+    <div class="row-flex" style="justify-content:flex-end; margin-top:10px;">
+      <button onclick="closeModal('addModal')">Cancel</button>
+      <button class="primary" onclick="addPlayer()">Add Player</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PLAYER MODAL -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="editModalTitle">Edit Player & Ranks</h3>
+      <button onclick="closeModal('editModal')">×</button>
+    </div>
+    <div id="editModalBody"></div>
+    <div class="row-flex" style="justify-content:flex-end; margin-top:12px;">
+      <button class="primary" onclick="closeModal('editModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMIZE & CLOUD MODAL -->
+<div class="modal-backdrop" id="manageModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Customize Tierlist & Cloud Sync</h3>
+      <button onclick="closeModal('manageModal')">×</button>
+    </div>
+
+    <div class="modal-tabs">
+      <button class="tab active" onclick="switchManageTab('tabCloud', this)">Cloud & Backup</button>
+      <button class="tab" onclick="switchManageTab('tabKits', this)">Kits & Regions</button>
+      <button class="tab" onclick="switchManageTab('tabTiers', this)">Tiers & Points</button>
+      <button class="tab" onclick="switchManageTab('tabTheme', this)">Appearance</button>
+    </div>
+
+    <!-- TAB 1: CLOUD & BACKUP -->
+    <div id="tabCloud" class="manage-section">
+      <div class="form-group" style="background:var(--panel-light); padding:12px; border-radius:8px; border:1px solid var(--border);">
+        <label style="color:#fff; font-weight:700;">Live Cloud Save (JSONBin.io)</label>
+        <div class="form-group" style="margin-top:8px;">
+          <input type="text" id="binIdInput" placeholder="JSONBin Bin ID" />
+        </div>
+        <div class="form-group">
+          <input type="password" id="apiKeyInput" placeholder="JSONBin X-Master-Key" />
+        </div>
+        <div class="row-flex">
+          <button class="primary" onclick="saveCloudConfig()">Connect & Load</button>
+          <button onclick="pushToCloud()">Force Save to Cloud</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Backup / Share JSON File</label>
+        <div class="row-flex">
+          <button onclick="exportJSON()">Download JSON</button>
+          <button onclick="document.getElementById('importFile').click()">Import JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </div>
+      </div>
+
+      <div class="row-flex" style="margin-top:16px;">
+        <button class="danger" onclick="clearBoard()">Clear All Players</button>
+        <button onclick="resetDefault()">Reset Everything to Default</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: KITS & REGIONS -->
+    <div id="tabKits" class="manage-section" style="display:none;">
+      <div class="form-group">
+        <label>Add New Gamemode / Kit Tab</label>
+        <div class="row-flex">
+          <input type="text" id="newKitName" placeholder="Kit name (e.g. Mace)" />
+          <select id="newKitIcon" style="width:auto;"></select>
+          <button class="primary" onclick="addNewKit()">Add</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Existing Gamemodes</label>
+        <div id="manageKitsList"></div>
+      </div>
+      <div class="form-group" style="margin-top:14px;">
+        <label>Regions (Comma separated)</label>
+        <div class="row-flex">
+          <input type="text" id="regionsInput" placeholder="NA, EU, AS, SA" />
+          <button class="primary" onclick="saveRegions()">Update</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: TIERS & POINTS -->
+    <div id="tabTiers" class="manage-section" style="display:none;">
+      <div class="form-group">
+        <label>Customize Tier Names, Colors, Minecraft Items & Points</label>
+        <div id="manageTiersList"></div>
+      </div>
+      <button class="primary" onclick="addTierRow()">+ Add New Tier Row</button>
+    </div>
+
+    <!-- TAB 4: APPEARANCE -->
+    <div id="tabTheme" class="manage-section" style="display:none;">
+      <div class="form-group">
+        <label>Website Title</label>
+        <input type="text" id="customTitleInput" oninput="updateAppearance()" />
+      </div>
+      <div class="form-group">
+        <label>Subtitle</label>
+        <input type="text" id="customSubtitleInput" oninput="updateAppearance()" />
+      </div>
+      <div class="form-group">
+        <label>Header Minecraft Item Icon</label>
+        <select id="customLogoSelect" onchange="updateAppearance()"></select>
+      </div>
+      <div class="row-flex">
+        <div class="form-group" style="flex:1;">
+          <label>Gradient Accent 1</label>
+          <input type="color" id="accent1Input" style="width:100%;" oninput="updateAppearance()" />
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label>Gradient Accent 2</label>
+          <input type="color" id="accent2Input" style="width:100%;" oninput="updateAppearance()" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="showRankNumInput" onchange="updateAppearance()" /> Show #1, #2 position badges inside tiers
+        </label>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const HARDCODED_BIN_ID = "6b2859ee1b791d55a101800c";
+  // >>> CHANGE THIS PASSWORD <<<
+  // NOTE: this is client-side only. Anyone who views the page source can read it.
+  const ADMIN_PASSWORD = "5788";
+
+  const HARDCODED_API_KEY = "$2a$10$viwD6QF4lfUqmhaj6mhoiuV6yhioobx05lVPqeZ8sOG0CE3a90VTS";
+
+  // ---------- Image fallbacks (item icons + player heads) ----------
+  const GH = "InventivetalentDev/minecraft-assets";
+  function itemCandidates(name) {
+    const out = [];
+    for (const ver of ["1.20.4", "1.21", "1.21.11"]) {
+      for (const dir of ["item", "block"]) {
+        out.push(`https://raw.githubusercontent.com/${GH}/${ver}/assets/minecraft/textures/${dir}/${name}.png`);
+        out.push(`https://cdn.jsdelivr.net/gh/${GH}@${ver}/assets/minecraft/textures/${dir}/${name}.png`);
+      }
+    }
+    return out;
+  }
+  function headCandidates(name, size) {
+    return [
+      `https://mc-heads.net/avatar/${name}/${size}`,
+      `https://minotar.net/helm/${name}/${size}.png`,
+      `https://mineskin.eu/helm/${name}/${size}`
+    ];
+  }
+  const IMG_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#475569"/><rect x="4" y="4" width="8" height="8" fill="#64748b"/></svg>');
+
+  document.addEventListener("error", e => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG" || img.src.startsWith("data:")) return;
+    let list = null;
+    if (!img._cands) {
+      let m = img.src.match(/textures\/(?:item|block)\/([a-z0-9_]+)\.png/);
+      if (m) list = itemCandidates(m[1]);
+      else if ((m = img.src.match(/(?:mc-heads\.net\/avatar|minotar\.net\/helm|mineskin\.eu\/helm)\/([^\/]+)\/(\d+)/))) list = headCandidates(m[1], m[2]);
+      if (!list) return;
+      img._cands = list; img._i = 0;
+    }
+    // skip the URL that just failed, then try the next candidate
+    while (img._i < img._cands.length && img._cands[img._i] === img.src) img._i++;
+    if (img._i < img._cands.length) img.src = img._cands[img._i++];
+    else img.src = IMG_PLACEHOLDER;
+  }, true);
+
+  const ASSET_BASE = "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.4/assets/minecraft/textures/item/";
+
+  const MC_ITEMS = [
+    ["netherite_sword", "Netherite Sword"],
+    ["diamond_sword", "Diamond Sword"],
+    ["iron_sword", "Iron Sword"],
+    ["golden_sword", "Golden Sword"],
+    ["stone_sword", "Stone Sword"],
+    ["wooden_sword", "Wooden Sword"],
+    ["netherite_axe", "Netherite Axe"],
+    ["diamond_axe", "Diamond Axe"],
+    ["iron_axe", "Iron Axe"],
+    ["mace", "Mace"],
+    ["netherite_spear", "Netherite Spear"],
+    ["diamond_spear", "Diamond Spear"],
+    ["iron_spear", "Iron Spear"],
+    ["golden_spear", "Golden Spear"],
+    ["stone_spear", "Stone Spear"],
+    ["wooden_spear", "Wooden Spear"],
+    ["copper_spear", "Copper Spear"],
+    ["trident", "Trident"],
+    ["bow", "Bow"],
+    ["crossbow", "Crossbow"],
+    ["shield", "Shield"],
+    ["end_crystal", "End Crystal"],
+    ["totem_of_undying", "Totem of Undying"],
+    ["golden_apple", "Golden Apple"],
+    ["enchanted_golden_apple", "Enchanted God Apple"],
+    ["splash_potion", "Splash Potion"],
+    ["potion", "Potion"],
+    ["lingering_potion", "Lingering Potion"],
+    ["experience_bottle", "Bottle o' Enchanting"],
+    ["dragon_breath", "Dragon Breath"],
+    ["ender_pearl", "Ender Pearl"],
+    ["ender_eye", "Eye of Ender"],
+    ["wind_charge", "Wind Charge"],
+    ["fire_charge", "Fire Charge"],
+    ["netherite_pickaxe", "Netherite Pickaxe"],
+    ["diamond_pickaxe", "Diamond Pickaxe"],
+    ["netherite_shovel", "Netherite Shovel"],
+    ["netherite_helmet", "Netherite Helmet"],
+    ["netherite_chestplate", "Netherite Chestplate"],
+    ["netherite_leggings", "Netherite Leggings"],
+    ["netherite_boots", "Netherite Boots"],
+    ["diamond_chestplate", "Diamond Chestplate"],
+    ["elytra", "Elytra"],
+    ["netherite_ingot", "Netherite Ingot"],
+    ["diamond", "Diamond"],
+    ["emerald", "Emerald"],
+    ["gold_ingot", "Gold Ingot"],
+    ["iron_ingot", "Iron Ingot"],
+    ["copper_ingot", "Copper Ingot"],
+    ["nether_star", "Nether Star"],
+    ["heart_of_the_sea", "Heart of the Sea"],
+    ["cobweb", "Cobweb"],
+    ["lava_bucket", "Lava Bucket"],
+    ["water_bucket", "Water Bucket"],
+    ["fishing_rod", "Fishing Rod"],
+    ["flint_and_steel", "Flint and Steel"],
+    ["cooked_beef", "Steak"],
+    ["arrow", "Arrow"],
+    ["firework_rocket", "Firework Rocket"],
+    ["blaze_rod", "Blaze Rod"],
+    ["obsidian", "Obsidian"]
+  ];
+
+  const DEFAULT_DATA = {
+    settings: {
+      title: "MCPVP S–E TIERS",
+      subtitle: "Competitive Rankings & Kit Standings",
+      logo: "netherite_sword",
+      accent1: "#6366f1",
+      accent2: "#a855f7",
+      showRankNum: true,
+      regions: ["NA", "EU", "AS", "SA"]
+    },
+    tiers: [
+      { id: "S", name: "S", color1: "#ff5555", color2: "#dc2626", pts: 60, item: "netherite_ingot" },
+      { id: "A", name: "A", color1: "#ffaa00", color2: "#d97706", pts: 45, item: "diamond" },
+      { id: "B", name: "B", color1: "#fde047", color2: "#eab308", pts: 30, item: "emerald" },
+      { id: "C", name: "C", color1: "#4ade80", color2: "#16a34a", pts: 20, item: "gold_ingot" },
+      { id: "D", name: "D", color1: "#38bdf8", color2: "#0284c7", pts: 10, item: "iron_ingot" },
+      { id: "E", name: "E", color1: "#c084fc", color2: "#9333ea", pts: 5,  item: "copper_ingot" }
+    ],
+    kits: [
+      { id: "sword", name: "Sword", icon: "netherite_sword" },
+      { id: "crystal", name: "Crystal", icon: "end_crystal" },
+      { id: "nethpot", name: "NethPot", icon: "splash_potion" },
+      { id: "uhc", name: "UHC", icon: "golden_apple" },
+      { id: "axe", name: "Axe", icon: "netherite_axe" },
+      { id: "smp", name: "SMP", icon: "totem_of_undying" }
+    ],
+    players: [
+      { name: "Marlowww", region: "NA", ranks: { sword: "S", crystal: "S", nethpot: "A" }, order: { sword: 1, crystal: 1, nethpot: 1 } },
+      { name: "ItzRealMe", region: "EU", ranks: { sword: "S", uhc: "S", axe: "A" }, order: { sword: 2, uhc: 1, axe: 1 } },
+      { name: "Coldified", region: "NA", ranks: { crystal: "S", nethpot: "S", smp: "A" }, order: { crystal: 2, nethpot: 1, smp: 1 } },
+      { name: "Swight", region: "EU", ranks: { sword: "A", axe: "S", uhc: "B" }, order: { sword: 1, axe: 1, uhc: 1 } }
+    ]
+  };
+
+  let savedRaw = JSON.parse(localStorage.getItem("mcpvp_tierlist_v3"));
+  let state = savedRaw ? migrateState(savedRaw) : structuredClone(DEFAULT_DATA);
+  let activeKit = state.kits[0]?.id || "sword";
+  let activeRegion = "ALL";
+  let draggedPlayerName = null;
+
+  function migrateState(data) {
+    if (!data || typeof data !== "object") return structuredClone(DEFAULT_DATA);
+    if (!data.settings) data.settings = structuredClone(DEFAULT_DATA.settings);
+    if (!Array.isArray(data.kits) || data.kits.length === 0) data.kits = structuredClone(DEFAULT_DATA.kits);
+    if (!Array.isArray(data.tiers) || data.tiers.length === 0) data.tiers = structuredClone(DEFAULT_DATA.tiers);
+    if (!Array.isArray(data.players)) data.players = [];
+    data.players.forEach((p, idx) => {
+      if (!p.ranks) p.ranks = {};
+      if (!p.order) p.order = {};
+      for (const k of Object.keys(p.ranks)) {
+        if (typeof p.order[k] !== "number") p.order[k] = idx + 1;
+      }
+    });
+    return data;
+  }
+
+  function iconUrl(itemName) {
+    return `${ASSET_BASE}${itemName}.png`;
+  }
+
+  function itemOptionsHtml(selected) {
+    return MC_ITEMS.map(([val, label]) => `<option value="${val}" ${val === selected ? "selected" : ""}>${label}</option>`).join("");
+  }
+
+  function getCloudCreds() {
+    return {
+      binId: HARDCODED_BIN_ID || localStorage.getItem("mcpvp_bin_id") || "",
+      apiKey: HARDCODED_API_KEY || localStorage.getItem("mcpvp_api_key") || ""
+    };
+  }
+
+  // ---------- Admin login ----------
+  function isAdmin() {
+    return sessionStorage.getItem("mcpvp_admin") === "1";
+  }
+
+  function updateAdminUI() {
+    const admin = isAdmin();
+    document.body.classList.toggle("is-admin", admin);
+    const btn = document.getElementById("authBtn");
+    if (btn) {
+      btn.textContent = admin ? "Admin Logout" : "Admin Login";
+      btn.classList.toggle("logged-in", admin);
+    }
+  }
+
+  function toggleAdmin() {
+    if (isAdmin()) {
+      sessionStorage.removeItem("mcpvp_admin");
+      ["addModal", "editModal", "manageModal"].forEach(id => {
+        closeModal(id);
+      });
+    } else {
+      const pw = prompt("Enter admin password:");
+      if (pw === null) return;
+      if (pw !== ADMIN_PASSWORD) { alert("Incorrect password."); return; }
+      sessionStorage.setItem("mcpvp_admin", "1");
+    }
+    updateAdminUI();
+    renderAll();
+  }
+
+  async function init() {
+    updateAdminUI();
+    document.getElementById("newKitIcon").innerHTML = itemOptionsHtml("netherite_sword");
+    document.getElementById("customLogoSelect").innerHTML = itemOptionsHtml(state.settings.logo);
+
+    const creds = getCloudCreds();
+    document.getElementById("binIdInput").value = creds.binId;
+    document.getElementById("apiKeyInput").value = creds.apiKey;
+
+    if (creds.binId && creds.apiKey) {
+      await loadFromCloud();
+    }
+    applyTheme();
+    renderAll();
+  }
+
+  function applyTheme() {
+    const s = state.settings;
+    document.documentElement.style.setProperty("--accent-1", s.accent1);
+    document.documentElement.style.setProperty("--accent-2", s.accent2);
+    document.getElementById("siteTitleText").textContent = s.title;
+    document.getElementById("siteSubtitleText").textContent = s.subtitle;
+    document.getElementById("siteLogoImg").src = iconUrl(s.logo);
+    document.title = s.title;
+  }
+
+  async function loadFromCloud() {
+    const { binId, apiKey } = getCloudCreds();
+    if (!binId || !apiKey) return;
+    setStatus("Syncing from cloud...", "#fbbf24");
+    try {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
+        headers: { "X-Master-Key": apiKey }
+      });
+      if (!res.ok) throw new Error("Fetch failed");
+      const json = await res.json();
+      if (json.record && typeof json.record === "object") {
+        // migrateState falls back to DEFAULT_DATA.kits / .tiers if they are missing or empty
+        state = migrateState(json.record);
+        localStorage.setItem("mcpvp_tierlist_v3", JSON.stringify(state));
+        if (!state.kits.find(k => k.id === activeKit)) {
+          activeKit = state.kits[0]?.id || "";
+        }
+        if (!state.kits.length) {
+          state.kits = structuredClone(DEFAULT_DATA.kits);
+          activeKit = state.kits[0].id;
+        }
+        applyTheme();
+        renderAll();
+        setStatus("Synced with Cloud", "#4ade80");
+      }
+    } catch (e) {
+      setStatus("Cloud Load Error (Using Local)", "#f87171");
+    }
+  }
+
+  async function saveState() {
+    localStorage.setItem("mcpvp_tierlist_v3", JSON.stringify(state));
+    applyTheme();
+    renderAll();
+    const { binId, apiKey } = getCloudCreds();
+    if (binId && apiKey) {
+      await pushToCloud();
+    } else {
+      setStatus("Saved Locally", "#4ade80");
+    }
+  }
+
+  async function pushToCloud() {
+    const { binId, apiKey } = getCloudCreds();
+    if (!binId || !apiKey) return alert("Enter a JSONBin Bin ID and API Key first.");
+    setStatus("Saving to cloud...", "#fbbf24");
+    try {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Master-Key": apiKey
+        },
+        body: JSON.stringify(state)
+      });
+      if (!res.ok) throw new Error("Save failed");
+      setStatus("Saved to Cloud", "#4ade80");
+    } catch (e) {
+      setStatus("Cloud Save Failed", "#f87171");
+    }
+  }
+
+  function saveCloudConfig() {
+    const binId = document.getElementById("binIdInput").value.trim();
+    const apiKey = document.getElementById("apiKeyInput").value.trim();
+    localStorage.setItem("mcpvp_bin_id", binId);
+    localStorage.setItem("mcpvp_api_key", apiKey);
+    loadFromCloud();
+  }
+
+  function setStatus(text, color) {
+    const el = document.getElementById("syncStatus");
+    el.textContent = text;
+    el.style.color = color;
+  }
+
+  function getSortedTierPlayers(kitId, tierId, regionFilter = "ALL") {
+    return state.players
+      .filter(p => p.ranks[kitId] === tierId && (regionFilter === "ALL" || p.region === regionFilter))
+      .sort((a, b) => (a.order?.[kitId] ?? 999) - (b.order?.[kitId] ?? 999));
+  }
+
+  function normalizeTierOrder(kitId, tierId) {
+    const list = getSortedTierPlayers(kitId, tierId, "ALL");
+    list.forEach((p, idx) => {
+      if (!p.order) p.order = {};
+      p.order[kitId] = idx + 1;
+    });
+  }
+
+  function movePlayerInTier(playerName, direction) {
+    const player = state.players.find(p => p.name === playerName);
+    if (!player) return;
+    const tierId = player.ranks[activeKit];
+    const list = getSortedTierPlayers(activeKit, tierId, "ALL");
+    const index = list.findIndex(p => p.name === playerName);
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+
+    const [moved] = list.splice(index, 1);
+    list.splice(targetIdx, 0, moved);
+    list.forEach((p, i) => {
+      if (!p.order) p.order = {};
+      p.order[activeKit] = i + 1;
+    });
+    saveState();
+  }
+
+  function placePlayerRelativeTo(dragName, targetName, targetTierId) {
+    const dragPlayer = state.players.find(p => p.name === dragName);
+    if (!dragPlayer || dragName === targetName) return;
+
+    dragPlayer.ranks[activeKit] = targetTierId;
+    const list = getSortedTierPlayers(activeKit, targetTierId, "ALL").filter(p => p.name !== dragName);
+    const targetIdx = list.findIndex(p => p.name === targetName);
+
+    if (targetIdx === -1) {
+      list.push(dragPlayer);
+    } else {
+      list.splice(targetIdx, 0, dragPlayer);
+    }
+
+    list.forEach((p, i) => {
+      if (!p.order) p.order = {};
+      p.order[activeKit] = i + 1;
+    });
+    saveState();
+  }
+
+  function renderAll() {
+    renderKitTabs();
+    renderRegionTabs();
+    renderBoard();
+    renderLeaderboard();
+    renderManageModal();
+  }
+
+  function renderKitTabs() {
+    const container = document.getElementById("kitTabs");
+    container.innerHTML = "";
+    state.kits.forEach(kit => {
+      const btn = document.createElement("button");
+      btn.className = `tab ${kit.id === activeKit ? "active" : ""}`;
+      btn.innerHTML = `<img class="mc-icon" src="${iconUrl(kit.icon)}"> ${kit.name}`;
+      btn.onclick = () => { activeKit = kit.id; renderAll(); };
+      container.appendChild(btn);
+    });
+  }
+
+  function renderRegionTabs() {
+    const container = document.getElementById("regionTabs");
+    const regs = ["ALL", ...state.settings.regions];
+    container.innerHTML = "";
+    regs.forEach(reg => {
+      const btn = document.createElement("button");
+      btn.className = `tab ${reg === activeRegion ? "active" : ""}`;
+      btn.textContent = reg;
+      btn.onclick = () => { activeRegion = reg; renderBoard(); renderLeaderboard(); renderRegionTabs(); };
+      container.appendChild(btn);
+    });
+  }
+
+  function renderBoard() {
+    const board = document.getElementById("tierBoard");
+    board.innerHTML = "";
+
+    state.tiers.forEach((tier, rowIdx) => {
+      const row = document.createElement("div");
+      row.className = "tier-row";
+      row.style.animationDelay = `${rowIdx * 0.04}s`;
+
+      const label = document.createElement("div");
+      label.className = "tier-label";
+      label.style.background = `linear-gradient(135deg, ${tier.color1}, ${tier.color2})`;
+      label.innerHTML = `
+        <img class="mc-icon" src="${iconUrl(tier.item)}">
+        <span>${tier.name}</span>
+        <span class="tier-pts-tag">${tier.pts} PTS</span>
+      `;
+
+      const dropzone = document.createElement("div");
+      dropzone.className = "tier-players";
+      dropzone.ondragover = e => { e.preventDefault(); dropzone.classList.add("drag-over"); };
+      dropzone.ondragleave = () => dropzone.classList.remove("drag-over");
+      dropzone.ondrop = e => {
+        e.preventDefault();
+        dropzone.classList.remove("drag-over");
+        if (!isAdmin()) return;
+        if (draggedPlayerName && activeKit) {
+          const p = state.players.find(x => x.name === draggedPlayerName);
+          if (p) {
+            p.ranks[activeKit] = tier.id;
+            if (!p.order) p.order = {};
+            p.order[activeKit] = 999;
+            normalizeTierOrder(activeKit, tier.id);
+            saveState();
+          }
+        }
+      };
+
+      const matching = getSortedTierPlayers(activeKit, tier.id, activeRegion);
+
+      matching.forEach((player, idx) => {
+        const card = document.createElement("div");
+        card.className = "player-card";
+        card.draggable = isAdmin();
+
+        card.ondragstart = e => {
+          if (!isAdmin()) { e.preventDefault(); return; }
+          draggedPlayerName = player.name;
+          card.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+        };
+        card.ondragend = () => {
+          card.classList.remove("dragging");
+          document.querySelectorAll(".drop-target-left").forEach(el => el.classList.remove("drop-target-left"));
+        };
+        card.ondragover = e => {
+          e.preventDefault();
+          e.stopPropagation();
+          card.classList.add("drop-target-left");
+        };
+        card.ondragleave = () => card.classList.remove("drop-target-left");
+        card.ondrop = e => {
+          e.preventDefault();
+          e.stopPropagation();
+          card.classList.remove("drop-target-left");
+          dropzone.classList.remove("drag-over");
+          if (!isAdmin()) return;
+          if (draggedPlayerName) {
+            placePlayerRelativeTo(draggedPlayerName, player.name, tier.id);
+          }
+        };
+
+        card.onclick = e => {
+          if (!isAdmin()) return;
+          if (e.target.closest(".card-actions")) return;
+          openEditPlayer(player);
+        };
+
+        const rankBadge = state.settings.showRankNum ? `<span class="rank-pos">#${idx + 1}</span>` : "";
+
+        card.innerHTML = `
+          ${rankBadge}
+          <img class="head" src="https://mc-heads.net/avatar/${player.name}/64" alt="${player.name}">
+          <div class="player-info">
+            <span class="player-name">${player.name}</span>
+            <span class="player-region">${player.region}</span>
+          </div>
+          ${isAdmin() ? `<div class="card-actions">
+            <span class="order-btn" title="Move Higher in Tier" onclick="movePlayerInTier('${player.name}', -1)">◀</span>
+            <span class="order-btn" title="Move Lower in Tier" onclick="movePlayerInTier('${player.name}', 1)">▶</span>
+            <span class="remove-btn" title="Remove from kit" onclick="removePlayerFromKit('${player.name}')">×</span>
+          </div>` : ""}
+        `;
+        dropzone.appendChild(card);
+      });
+
+      row.appendChild(label);
+      row.appendChild(dropzone);
+      board.appendChild(row);
+    });
+  }
+
+  function renderLeaderboard() {
+    const legend = document.getElementById("pointsLegend");
+    legend.textContent = state.tiers.map(t => `${t.name} (${t.pts} pts)`).join(" • ");
+
+    const list = document.getElementById("leaderboardList");
+    list.innerHTML = "";
+    const ptsMap = Object.fromEntries(state.tiers.map(t => [t.id, Number(t.pts) || 0]));
+    const tierNameMap = Object.fromEntries(state.tiers.map(t => [t.id, t.name]));
+
+    const scored = state.players
+      .filter(p => activeRegion === "ALL" || p.region === activeRegion)
+      .map(p => {
+        let total = 0;
+        for (const k of state.kits) {
+          const r = p.ranks[k.id];
+          if (r && ptsMap[r] !== undefined) total += ptsMap[r];
+        }
+        return { ...p, total };
+      })
+      .filter(p => p.total > 0)
+      .sort((a, b) => b.total - a.total);
+
+    scored.forEach((p, idx) => {
+      const badges = state.kits
+        .filter(k => p.ranks[k.id] && tierNameMap[p.ranks[k.id]])
+        .map(k => {
+          const tId = p.ranks[k.id];
+          const pos = getSortedTierPlayers(k.id, tId, "ALL").findIndex(x => x.name === p.name) + 1;
+          return `<span class="lb-badge"><img class="mc-icon" style="width:16px;height:16px;" src="${iconUrl(k.icon)}"> ${tierNameMap[tId]} #${pos}</span>`;
+        })
+        .join("");
+
+      const topClass = idx === 0 ? "top-1" : idx === 1 ? "top-2" : idx === 2 ? "top-3" : "";
+      const row = document.createElement("div");
+      row.className = "lb-row";
+      row.innerHTML = `
+        <div class="lb-left">
+          <span class="lb-rank ${topClass}">#${idx + 1}</span>
+          <img src="https://mc-heads.net/avatar/${p.name}/32" width="30" height="30" style="border-radius:5px;">
+          <b>${p.name}</b>
+          <span style="font-size:0.75rem; color:var(--muted);">(${p.region})</span>
+          <div class="lb-kits">${badges}</div>
+        </div>
+        <div style="font-weight:900; background:linear-gradient(90deg, #fbbf24, #f97316); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">${p.total} pts</div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function openModal(id) {
+    if (!isAdmin() && ["addModal", "editModal", "manageModal"].includes(id)) return;
+    if (id === "addModal") {
+      document.getElementById("addKitSelect").innerHTML = state.kits.map(k => `<option value="${k.id}" ${k.id === activeKit ? "selected" : ""}>${k.name}</option>`).join("");
+      document.getElementById("addTierSelect").innerHTML = state.tiers.map(t => `<option value="${t.id}">${t.name} Tier</option>`).join("");
+      document.getElementById("addRegionSelect").innerHTML = state.settings.regions.map(r => `<option value="${r}">${r}</option>`).join("");
+    }
+    if (id === "manageModal") {
+      document.getElementById("customTitleInput").value = state.settings.title;
+      document.getElementById("customSubtitleInput").value = state.settings.subtitle;
+      document.getElementById("customLogoSelect").value = state.settings.logo;
+      document.getElementById("accent1Input").value = state.settings.accent1;
+      document.getElementById("accent2Input").value = state.settings.accent2;
+      document.getElementById("showRankNumInput").checked = state.settings.showRankNum;
+      document.getElementById("regionsInput").value = state.settings.regions.join(", ");
+    }
+    document.getElementById(id).classList.add("open");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function switchManageTab(tabId, btnEl) {
+    document.querySelectorAll(".manage-section").forEach(s => s.style.display = "none");
+    document.getElementById(tabId).style.display = "block";
+    document.querySelectorAll(".modal-tabs .tab").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+  }
+
+  function previewSkin() {
+    const ign = document.getElementById("ignInput").value.trim() || "MHF_Steve";
+    document.getElementById("previewHead").src = `https://mc-heads.net/avatar/${ign}/64`;
+    document.getElementById("previewName").textContent = ign;
+  }
+
+  function addPlayer() {
+    const ign = document.getElementById("ignInput").value.trim();
+    if (!ign) return alert("Enter a Minecraft username.");
+    const kit = document.getElementById("addKitSelect").value;
+    const tier = document.getElementById("addTierSelect").value;
+    const region = document.getElementById("addRegionSelect").value;
+
+    let player = state.players.find(p => p.name.toLowerCase() === ign.toLowerCase());
+    if (player) {
+      player.region = region;
+      player.ranks[kit] = tier;
+      if (!player.order) player.order = {};
+      player.order[kit] = 999;
+    } else {
+      state.players.push({ name: ign, region, ranks: { [kit]: tier }, order: { [kit]: 999 } });
+    }
+    normalizeTierOrder(kit, tier);
+    document.getElementById("ignInput").value = "";
+    closeModal("addModal");
+    saveState();
+  }
+
+  function removePlayerFromKit(name) {
+    const player = state.players.find(p => p.name === name);
+    if (player) {
+      const oldTier = player.ranks[activeKit];
+      delete player.ranks[activeKit];
+      if (player.order) delete player.order[activeKit];
+      if (Object.keys(player.ranks).length === 0) {
+        state.players = state.players.filter(p => p.name !== name);
+      }
+      if (oldTier) normalizeTierOrder(activeKit, oldTier);
+      saveState();
+    }
+  }
+
+  function openEditPlayer(player) {
+    document.getElementById("editModalTitle").textContent = `Edit ${player.name}`;
+    const body = document.getElementById("editModalBody");
+    body.innerHTML = `
+      <div class="form-group">
+        <label>Region</label>
+        <select onchange="updatePlayerRegion('${player.name}', this.value)">
+          ${state.settings.regions.map(r => `<option value="${r}" ${player.region===r?"selected":""}>${r}</option>`).join("")}
+        </select>
+      </div>
+      ${state.kits.map(k => {
+        const curTier = player.ranks[k.id] || "";
+        const tierList = curTier ? getSortedTierPlayers(k.id, curTier, "ALL") : [];
+        const curPos = curTier ? tierList.findIndex(x => x.name === player.name) + 1 : 1;
+
+        return `
+        <div class="list-item">
+          <span><img class="mc-icon" src="${iconUrl(k.icon)}"> ${k.name}</span>
+          <div class="row-flex">
+            <select onchange="updatePlayerRank('${player.name}', '${k.id}', this.value)">
+              <option value="">Unranked</option>
+              ${state.tiers.map(t => `<option value="${t.id}" ${curTier===t.id?"selected":""}>${t.name} Tier</option>`).join("")}
+            </select>
+            ${curTier ? `
+              <select title="Position in tier" onchange="setPlayerPosition('${player.name}', '${k.id}', Number(this.value))">
+                ${tierList.map((_, idx) => `<option value="${idx+1}" ${curPos===idx+1?"selected":""}>#${idx+1}</option>`).join("")}
+              </select>
+            ` : ""}
+          </div>
+        </div>
+      `}).join("")}
+    `;
+    openModal("editModal");
+  }
+
+  function updatePlayerRegion(name, reg) {
+    const p = state.players.find(x => x.name === name);
+    if (p) { p.region = reg; saveState(); }
+  }
+
+  function updatePlayerRank(name, kitId, tier) {
+    const p = state.players.find(x => x.name === name);
+    if (!p) return;
+    const oldTier = p.ranks[kitId];
+    if (tier) {
+      p.ranks[kitId] = tier;
+      if (!p.order) p.order = {};
+      p.order[kitId] = 999;
+      normalizeTierOrder(kitId, tier);
+    } else {
+      delete p.ranks[kitId];
+      if (p.order) delete p.order[kitId];
+    }
+    if (oldTier) normalizeTierOrder(kitId, oldTier);
+    saveState();
+    openEditPlayer(p);
+  }
+
+  function setPlayerPosition(name, kitId, newPos) {
+    const p = state.players.find(x => x.name === name);
+    if (!p) return;
+    const tierId = p.ranks[kitId];
+    const list = getSortedTierPlayers(kitId, tierId, "ALL").filter(x => x.name !== name);
+    list.splice(newPos - 1, 0, p);
+    list.forEach((item, i) => {
+      if (!item.order) item.order = {};
+      item.order[kitId] = i + 1;
+    });
+    saveState();
+  }
+
+  function renderManageModal() {
+    const kitList = document.getElementById("manageKitsList");
+    kitList.innerHTML = state.kits.map(k => `
+      <div class="list-item">
+        <span><img class="mc-icon" src="${iconUrl(k.icon)}"> ${k.name}</span>
+        <button class="danger" style="padding:3px 9px;" onclick="deleteKit('${k.id}')">×</button>
+      </div>
+    `).join("");
+
+    const tierList = document.getElementById("manageTiersList");
+    tierList.innerHTML = state.tiers.map((t, idx) => `
+      <div class="list-item" style="flex-wrap:wrap;">
+        <input type="text" value="${t.name}" style="width:65px;" title="Tier Label" onchange="editTierProp(${idx}, 'name', this.value)" />
+        <input type="color" value="${t.color1}" title="Gradient Start" onchange="editTierProp(${idx}, 'color1', this.value)" />
+        <input type="color" value="${t.color2}" title="Gradient End" onchange="editTierProp(${idx}, 'color2', this.value)" />
+        <select style="width:130px;" onchange="editTierProp(${idx}, 'item', this.value)">
+          ${itemOptionsHtml(t.item)}
+        </select>
+        <input type="number" value="${t.pts}" style="width:70px;" title="Points" onchange="editTierProp(${idx}, 'pts', Number(this.value))" />
+        <button class="danger" style="padding:4px 9px;" onclick="deleteTierRow(${idx})">×</button>
+      </div>
+    `).join("");
+  }
+
+  function editTierProp(idx, key, val) {
+    state.tiers[idx][key] = val;
+    saveState();
+  }
+
+  function addTierRow() {
+    const id = "T_" + Date.now().toString().slice(-4);
+    state.tiers.push({ id, name: "F", color1: "#94a3b8", color2: "#64748b", pts: 1, item: "cobweb" });
+    saveState();
+  }
+
+  function deleteTierRow(idx) {
+    if (state.tiers.length <= 1) return alert("Keep at least one tier.");
+    state.tiers.splice(idx, 1);
+    saveState();
+  }
+
+  function updateAppearance() {
+    state.settings.title = document.getElementById("customTitleInput").value || "MCPVP TIERS";
+    state.settings.subtitle = document.getElementById("customSubtitleInput").value;
+    state.settings.logo = document.getElementById("customLogoSelect").value;
+    state.settings.accent1 = document.getElementById("accent1Input").value;
+    state.settings.accent2 = document.getElementById("accent2Input").value;
+    state.settings.showRankNum = document.getElementById("showRankNumInput").checked;
+    saveState();
+  }
+
+  function saveRegions() {
+    const raw = document.getElementById("regionsInput").value;
+    const arr = raw.split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+    if (arr.length === 0) return alert("Enter at least one region.");
+    state.settings.regions = arr;
+    activeRegion = "ALL";
+    saveState();
+  }
+
+  function addNewKit() {
+    const name = document.getElementById("newKitName").value.trim();
+    const icon = document.getElementById("newKitIcon").value;
+    if (!name) return;
+    const id = name.toLowerCase().replace(/[^a-z0-9]/g, "") + "_" + Date.now().toString().slice(-3);
+    state.kits.push({ id, name, icon });
+    document.getElementById("newKitName").value = "";
+    saveState();
+  }
+
+  function deleteKit(id) {
+    if (state.kits.length <= 1) return alert("You must keep at least one kit.");
+    state.kits = state.kits.filter(k => k.id !== id);
+    if (activeKit === id) activeKit = state.kits[0].id;
+    saveState();
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mcpvp-tierlist.json";
+    a.click();
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (parsed.kits && parsed.players) {
+          state = migrateState(parsed);
+          activeKit = state.kits[0]?.id || "";
+          saveState();
+        }
+      } catch { alert("Invalid JSON file."); }
+    };
+    reader.readAsText(file);
+  }
+
+  function clearBoard() {
+    if (!confirm("Remove all players?")) return;
+    state.players = [];
+    saveState();
+  }
+
+  function resetDefault() {
+    if (!confirm("Reset everything to default?")) return;
+    state = structuredClone(DEFAULT_DATA);
+    activeKit = state.kits[0].id;
+    saveState();
+  }
+
+  init();
+</script>
+</body>
+</html>
